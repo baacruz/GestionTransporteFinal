@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>Acceso al Sistema</title>
+</h:head>
+
+<h:body>
+    <f:view transient="true">
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="300">
+            <p:commandButton value="Sí" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />
+        </p:confirmDialog>
+
+        <div style="margin: 50px auto; width: 400px; padding: 20px; border: 1px solid #ccc; border-radius: 8px;">
+
+            <h:form id="loginForm">
+
+                <p:panel header="Acceso de Usuarios" style="text-align: center;">
+
+                    <p:messages id="msg" showDetail="true" closable="true" style="margin-bottom: 10px;" />
+
+                    <h:panelGrid columns="2" cellpadding="5" style="margin: 0 auto;">
+
+                        <p:outputLabel for="username" value="Usuario:" />
+                        <p:inputText id="username" value="#{loginBean.nombreUsuario}"
+                                     placeholder="Ingrese su usuario"
+                                     styleClass="form-control"/>
+
+                        <p:outputLabel for="password" value="Contraseña:" />
+                        <p:password id="password" value="#{loginBean.contrasena}"
+                                    placeholder="Ingrese su contraseña"
+                                    feedback="false"
+                                    styleClass="form-control"/>
+
+                    </h:panelGrid>
+
+                    <p:spacer height="20"/>
+
+                    <p:commandButton value="Ingresar"
+                                     action="#{loginBean.verificarLogin()}"
+                                     update="loginForm:msg"
+                                     style="width: 100%;"
+                                     oncomplete="handleLoginRequest(xhr, status, args)">
+                        <p:confirm header="Confirmar" message="¿Desea ingresar al sistema?" icon="pi pi-exclamation-triangle" />
+                    </p:commandButton>
+
+                </p:panel>
+
+            </h:form>
+        </div>
+
+        <script type="text/javascript">
+            function handleLoginRequest(xhr, status, args) {
+                if (args.loggedIn) {
+                    window.location.href = 'inicio.xhtml';
+                }
+            }
+        </script>
+
+    </f:view>
+</h:body>
+</html>

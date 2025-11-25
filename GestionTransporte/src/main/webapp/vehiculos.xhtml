@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Sistema de Transporte - Vehiculos</title>
+</h:head>
+<h:body>
+    <h:form id="formVehiculos">
+        <p:megaMenu orientation="horizontal" autoDisplay="false">
+            <p:submenu label="Menu" icon="pi pi-list">
+                <p:column>
+                    <p:submenu label="Vehiculos">
+                        <p:menuitem value="Control de Conductores" outcome="conductores"/>
+                        <p:menuitem value="Regresar" outcome="inicio"/>
+                    </p:submenu>
+                </p:column>
+            </p:submenu>
+        </p:megaMenu>
+
+        <p:growl id="growl" showDetail="true" life="5000" sticky="false"/>
+
+        <p:panel header="Registro de Vehículos">
+            <p:panelGrid columns="6" layout="grid" styleClass="ui-fluid">
+
+                <p:outputLabel for="txtPlaca" value="Placa"/>
+                <p:inputText id="txtPlaca"
+                             placeholder="Ej: HBC5678"
+                             value="#{VehiculosBean.vehiculo.placa}"
+                             required="true"
+                             requiredMessage="Debes ingresar la placa del vehículo"
+                             maxlength="7"
+                             style="text-transform:uppercase;"/>
+
+                <p:outputLabel for="txtColor" value="Color"/>
+                <p:inputText id="txtColor"
+                             placeholder="Ej: Blanco, Azul oscuro"
+                             value="#{VehiculosBean.vehiculo.color}"
+                             required="true"
+                             requiredMessage="Debes ingresar el color del vehículo"/>
+
+                <p:outputLabel for="txtCapacidadMax" value="Capacidad Máxima de Combustible"/>
+                <p:inputNumber id="txtCapacidadMax"
+                               placeholder="00.00"
+                               value="#{VehiculosBean.vehiculo.capacidad_max}"
+                               min="1" max="5000"
+                               required="true"
+                               requiredMessage="Debes ingresar la capacidad máxima de Combustible del vehículo"/>
+
+                <p:outputLabel for="txtMarca" value="Marca"/>
+                <p:inputText id="txtMarca"
+                             placeholder="Ej: Toyota"
+                             value="#{VehiculosBean.vehiculo.marca}"
+                             required="true"
+                             requiredMessage="Debes ingresar la marca del vehículo"
+                             maxlength="30"
+                             style="text-transform:uppercase;" />
+
+                <p:outputLabel for="selectTipo" value="Tipo de Vehículo"/>
+                <p:selectOneMenu id="selectTipo"
+                                 value="#{VehiculosBean.vehiculo.tipo}"
+                                 required="true"
+                                 requiredMessage="Debes seleccionar el tipo de vehículo">
+                    <f:selectItem itemLabel="Seleccione un tipo" itemValue=""/>
+                    <f:selectItem itemLabel="Automóvil" itemValue="Automóvil"/>
+                    <f:selectItem itemLabel="Camioneta" itemValue="Camioneta"/>
+                    <f:selectItem itemLabel="Camión" itemValue="Camión"/>
+                    <f:selectItem itemLabel="Motocicleta" itemValue="Motocicleta"/>
+                    <f:selectItem itemLabel="Autobús" itemValue="Autobús"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel for="txtCapacidadActual" value="Combustible Actual"/>
+                <p:inputNumber id="txtCapacidadActual"
+                               placeholder="00.000"
+                               value="#{VehiculosBean.vehiculo.capacidad_actual}"
+                               min="0"
+                               required="true"
+                               requiredMessage="Debes ingresar el combustible actual del vehículo"/>
+
+                <p:outputLabel for="txtModelo" value="Modelo"/>
+                <p:inputText id="txtModelo"
+                             placeholder="Ej: Corolla"
+                             value="#{VehiculosBean.vehiculo.modelo}"
+                             required="true"
+                             requiredMessage="Debes ingresar el modelo del vehículo"
+                             maxlength="50"/>
+
+                <p:outputLabel for="selectEstado" value="Estado del Vehículo"/>
+                <p:selectOneMenu id="selectEstado"
+                                 value="#{VehiculosBean.vehiculo.estado}"
+                                 required="true"
+                                 requiredMessage="Debes seleccionar el estado del vehículo">
+                    <f:selectItem itemLabel="Seleccione un estado" itemValue=""/>
+                    <f:selectItem itemLabel="Disponible" itemValue="Disponible"/>
+                    <f:selectItem itemLabel="En Mantenimiento" itemValue="En Mantenimiento"/>
+                    <f:selectItem itemLabel="En Ruta" itemValue="EnRuta"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel for="selectConductor" value="Conductor Asignado" />
+                <p:selectOneMenu id="selectConductor"
+                                 value="#{VehiculosBean.vehiculo.conductorid}"
+                                 style="width: 100%"
+                                 required="true"
+                                 requiredMessage="Debes seleccionar un conductor para el vehículo">>
+                    <f:selectItem itemLabel="Seleccione un conductor" itemValue="" noSelectionOption="true"/>
+                    <f:selectItems value="#{VehiculosBean.listaConductores}"
+                                   var="conductor"
+                                   itemLabel="#{conductor.nombrecompleto}"
+                                   itemValue="#{conductor.id}"/>
+                </p:selectOneMenu>
+                <p:commandButton value="Registrar Vehículo"
+                                 action="#{VehiculosBean.registrarVehiculo}"
+                                 update="formVehiculos growl vehiculosTable"
+                                 styleClass="rounded-button" />
+            </p:panelGrid>
+        </p:panel>
+        <p:dataTable id="vehiculosTable" var="vehiculo" value="#{VehiculosBean.obtenerVehiculos()}"
+                     style="margin-top: 20px;">
+            <f:facet name="header">
+                Listado de Vehículos BD
+            </f:facet>
+
+            <p:column headerText="PLACA">
+                <h:outputText value="#{vehiculo.placa}" />
+            </p:column>
+            <p:column headerText="MARCA">
+                <h:outputText value="#{vehiculo.marca}" />
+            </p:column>
+            <p:column headerText="MODELO">
+                <h:outputText value="#{vehiculo.modelo}" />
+            </p:column>
+            <p:column headerText="COLOR">
+                <h:outputText value="#{vehiculo.color}" />
+            </p:column>
+            <p:column headerText="TIPO">
+                <h:outputText value="#{vehiculo.tipo}" />
+            </p:column>
+            <p:column headerText="ESTADO">
+                <h:outputText value="#{vehiculo.estado}" />
+            </p:column>
+            <p:column headerText="COMBUSTIBLE CAPACIDAD MAXIMA">
+                <h:outputText value="#{vehiculo.capacidad_max}" />
+            </p:column>
+            <p:column headerText="COMBUSTIBLE CAPACIDAD ACTUAL">
+                <h:outputText value="#{vehiculo.capacidad_actual}" />
+            </p:column>
+            <p:column headerText="CONDUCTOR ID">
+                <h:outputText value="#{vehiculo.conductorid}" />
+            </p:column>
+
+            <p:column exportable="false" ariaHeaderText="Opciones">
+                <p:commandButton icon="pi pi-pencil"
+                                 update=":dialogs:manage-content"
+                                 oncomplete="PF('manageDialog').show()"
+                                 action="#{VehiculosBean.cargarConductores()}"
+                                 styleClass="edit-button rounded-button ui-button-success" process="@this">
+                    <f:setPropertyActionListener value="#{vehiculo}" target="#{VehiculosBean.vehiculoSeleccionado}" />
+                    <p:resetInput target=":dialogs:manage-content" />
+                </p:commandButton>
+
+                <p:commandButton class="ui-button-warning rounded-button" icon="pi pi-trash"
+                                 process="@this"
+                                 oncomplete="PF('deleteDialog').show()">
+                    <f:setPropertyActionListener value="#{vehiculo}" target="#{VehiculosBean.vehiculoSeleccionado}" />
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+    </h:form>
+    <h:form id="dialogs">
+        <p:dialog id="manageDialogId" header="Detalles del Vehiculo" showEffect="fade"
+                  modal="true" widgetVar="manageDialog" responsive="true">
+
+            <p:outputPanel id="manage-content" class="ui-fluid">
+
+                <p:outputPanel rendered="#{not empty VehiculosBean.vehiculoSeleccionado}">
+                    <div class="field">
+                        <p:outputLabel for="placa">Placa</p:outputLabel>
+                        <p:inputText id="placa" value="#{VehiculosBean.vehiculoSeleccionado.placa}" required="true"
+                                     readonly="true"/>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="marca">Marca</p:outputLabel>
+                        <p:inputText id="marca" value="#{VehiculosBean.vehiculoSeleccionado.marca}" required="true" />
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="modelo">Modelo</p:outputLabel>
+                        <p:inputText id="modelo" value="#{VehiculosBean.vehiculoSeleccionado.modelo}" required="true" />
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="color">Color</p:outputLabel>
+                        <p:inputText id="color" value="#{VehiculosBean.vehiculoSeleccionado.color}" />
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="tipo">Tipo</p:outputLabel>
+                        <p:selectOneMenu id="tipo" value="#{VehiculosBean.vehiculoSeleccionado.tipo}">
+                            <f:selectItem itemLabel="Automóvil" itemValue="Automóvil"/>
+                            <f:selectItem itemLabel="Camioneta" itemValue="Camioneta"/>
+                            <f:selectItem itemLabel="Camión" itemValue="Camión"/>
+                            <f:selectItem itemLabel="Motocicleta" itemValue="Motocicleta"/>
+                            <f:selectItem itemLabel="Autobús" itemValue="Autobús"/>
+                        </p:selectOneMenu>
+
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="estado">Estado</p:outputLabel>
+                        <p:selectOneMenu id="estado" value="#{VehiculosBean.vehiculoSeleccionado.estado}">
+                            <f:selectItem itemLabel="Disponible" itemValue="Disponible"/>
+                            <f:selectItem itemLabel="En Mantenimiento" itemValue="En Mantenimiento"/>
+                            <f:selectItem itemLabel="En Ruta" itemValue="EnR uta"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="formgrid grid">
+                        <div class="field col">
+                            <p:outputLabel for="capMax">Capacidad Máxima</p:outputLabel>
+                            <p:inputNumber id="capMax" value="#{VehiculosBean.vehiculoSeleccionado.capacidad_max}"
+                                           decimalSeparator="." thousandSeparator="," />
+                        </div>
+                        <div class="field col">
+                            <p:outputLabel for="capActual">Capacidad Actual</p:outputLabel>
+                            <p:inputNumber id="capActual" value="#{VehiculosBean.vehiculoSeleccionado.capacidad_actual}"
+                                           decimalSeparator="." thousandSeparator="," />
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="conductorEdit" value="Conductor Asignado" />
+                        <p:selectOneMenu id="conductorEdit"
+                                         value="#{VehiculosBean.vehiculoSeleccionado.conductorid}"
+                                         style="width: 100%">
+                            <f:selectItems value="#{VehiculosBean.listaConductores}"
+                                           var="conductor"
+                                           itemLabel="#{conductor.nombrecompleto}"
+                                           itemValue="#{conductor.id}" />
+                        </p:selectOneMenu>
+                    </div>
+                </p:outputPanel>
+            </p:outputPanel>
+            <f:facet name="footer">
+                <p:commandButton value="Guardar"
+                                 icon="pi pi-check"
+                                 action="#{VehiculosBean.guardarCambios}"
+                                 update=":formVehiculos:growl, :formVehiculos:vehiculosTable"
+                                 oncomplete="PF('manageDialog').hide()"/>
+                <p:commandButton value="Cancelar" icon="pi pi-times"
+                                 onclick="PF('manageDialog').hide()"
+                                 class="ui-button-secondary" type="button"
+                />
+            </f:facet>
+        </p:dialog>
+
+        <p:confirmDialog widgetVar="deleteDialog" header="Confirmar eliminación"
+                         message="¿Desea eliminar este vehículo?" severity="warn" width="300">
+            <p:commandButton value="Sí" icon="pi pi-check"
+                             actionListener="#{VehiculosBean.eliminarVehiculo()}"
+                             process="@this"
+                             update=":formVehiculos:vehiculosTable"
+                             oncomplete="PF('deleteDialog').hide()" />
+            <p:commandButton value="No" icon="pi pi-times" type="button"
+                             styleClass="ui-button-secondary"
+                             onclick="PF('deleteDialog').hide()" />
+        </p:confirmDialog>
+    </h:form>
+</h:body>
+</html>

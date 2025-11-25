@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Panel Principal</title>
+    <style type="text/css">
+        body {
+            background-color: #0f172a;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .main-panel {
+            width: 90%;
+            margin: 20px auto;
+        }
+
+        .top-bar {
+            margin-bottom: 20px;
+        }
+
+        .content-area {
+            padding: 20px;
+        }
+
+        .modules-panel {
+            background: #020617;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .modules-title {
+            font-size: 1.4em;
+            color: #e5e7eb;
+            margin-bottom: 15px;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .module-btn {
+            width: 100%;
+            padding: 14px 10px;
+            border-radius: 10px;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .module-btn .ui-button-icon-left {
+            margin-right: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .modules-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .modules-grid {
+                grid-template-columns: repeat(1, minmax(0, 1fr));
+            }
+        }
+
+        .welcome-text {
+            color: #e5e7eb;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="main-panel">
+
+        <p:panel header="Panel de Navegación" styleClass="top-bar">
+            <h:form>
+                <h:outputText value="Bienvenido"
+                              style="color:#ffffff;font-weight:bold;margin-right:20px;"/>
+
+                <p:commandButton value="Salir"
+                                 action="#{loginBean.cerrarSesion}"
+                                 styleClass="ui-button-danger"
+                                 icon="pi pi-sign-out"
+                                 style="float: right;"
+                />
+                />
+            </h:form>
+        </p:panel>
+
+        <div class="content-area">
+            <p:panel styleClass="modules-panel" style="border:none;">
+                <div class="modules-title">
+                    Módulos del Sistema
+                </div>
+
+                <div class="welcome-text">
+                    Seleccione el módulo que desea gestionar: pantalla general, vehículos, conductores, rutas, entregas,
+                    clientes, incidencias y mantenimiento.
+                </div>
+
+                <h:form id="modulesForm">
+                    <div class="modules-grid">
+
+                        <p:commandButton value="Pantalla"
+                                         icon="pi pi-desktop"
+                                         styleClass="module-btn ui-button-primary"
+                                         process="@this"
+                                         update="@none"
+                                         />
+                        <!-- action="#{navegacionBean.irVehiculos}" -->
+
+                        <p:commandButton value="Vehículos"
+                                         icon="pi pi-car"
+                                         styleClass="module-btn ui-button-secondary"
+                                         process="@this"
+                                         update="@none"
+                                         action="vehiculos.xhtml"/>
+
+                        <p:commandButton value="Conductores"
+                                         icon="pi pi-id-card"
+                                         styleClass="module-btn ui-button-secondary"
+                                         process="@this"
+                                         update="@none"
+                                         action="conductores.xhtml"/>
+
+                        <p:commandButton value="Ruta"
+                                         icon="pi pi-directions"
+                                         styleClass="module-btn ui-button-secondary"
+                                         process="@this"
+                                         update="@none" />
+
+                        <p:commandButton value="Entregas"
+                                         icon="pi pi-send"
+                                         styleClass="module-btn ui-button-help"
+                                         process="@this"
+                                         update="@none" />
+
+                        <p:commandButton value="Cliente"
+                                         icon="pi pi-users"
+                                         styleClass="module-btn ui-button-help"
+                                         process="@this"
+                                         update="@none" />
+
+                        <p:commandButton value="Monitoreo"
+                                         icon="pi pi-exclamation-circle"
+                                         styleClass="module-btn ui-button-warning"
+                                         process="@this"
+                                         update="@none"
+                                         action="Monitoreo"/>
+
+                        <p:commandButton value="Mantenimiento"
+                                         icon="pi pi-wrench"
+                                         styleClass="module-btn ui-button-success"
+                                         process="@this"
+                                         update="@none" />
+
+                    </div>
+                </h:form>
+            </p:panel>
+        </div>
+
+    </div>
+</h:body>
+</html>

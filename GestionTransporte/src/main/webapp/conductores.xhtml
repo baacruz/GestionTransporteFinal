@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Sistema de Transporte - Conductores</title>
+</h:head>
+<h:body>
+    <h:form id="formConductores">
+        <p:megaMenu orientation="horizontal" autoDisplay="false">
+            <p:submenu label="Menu" icon="pi pi-list">
+                <p:column>
+                    <p:submenu label=" ">
+                        <p:menuitem value="Control de vehículos" outcome="vehiculos"/>
+                        <p:menuitem value="Regresar" outcome="inicio"/>
+                    </p:submenu>
+                </p:column>
+            </p:submenu>
+        </p:megaMenu>
+
+        <p:growl id="growl" showDetail="true" life="5000" sticky="false"/>
+
+        <p:panel header="Registro de Conductores">
+            <p:panelGrid columns="6" layout="grid" styleClass="ui-fluid">
+
+                <p:outputLabel for="txtDni" value="DNI"/>
+                <p:inputText id="txtDni" placeholder="DNI del conductor"
+                             value="#{ConductoresBean.conductor.dni}"
+                             required="true" requiredMessage="Debes ingresar el DNI"/>
+
+                <p:outputLabel for="txtNombre" value="Nombre Completo"/>
+                <p:inputText id="txtNombre" placeholder="Nombre Completo"
+                             value="#{ConductoresBean.conductor.nombreCompleto}"
+                             required="true" requiredMessage="Debes ingresar el nombre completo"/>
+
+                <p:outputLabel for="txtSexo" value="Sexo"/>
+                <p:selectOneMenu id="txtSexo" value="#{ConductoresBean.conductor.sexo}"
+                                 required="true" requiredMessage="Debes seleccionar el sexo">
+                    <f:selectItem itemLabel="Seleccione" itemValue=""/>
+                    <f:selectItem itemLabel="Masculino" itemValue="M"/>
+                    <f:selectItem itemLabel="Femenino" itemValue="F"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel for="txtDireccion" value="Dirección"/>
+                <p:inputText id="txtDireccion" placeholder="Dirección"
+                             value="#{ConductoresBean.conductor.direccion}"
+                             required="true" requiredMessage="Debes ingresar una dirección"/>
+
+                <p:outputLabel for="txtTelefono" value="Teléfono"/>
+                <p:inputText id="txtTelefono" placeholder="Teléfono"
+                             value="#{ConductoresBean.conductor.telefono}"
+                             required="true" requiredMessage="Debes ingresar un teléfono"/>
+
+                <p:outputLabel for="txtCorreo" value="Correo"/>
+                <p:inputText id="txtCorreo" placeholder="Correo"
+                             value="#{ConductoresBean.conductor.correo}"
+                             required="true" requiredMessage="Debes ingresar un correo válido"/>
+
+                <p:outputLabel for="txtLicencia" value="Licencia"/>
+                <p:inputText id="txtLicencia" placeholder="Número de licencia"
+                             value="#{ConductoresBean.conductor.licencia}"
+                             required="true" requiredMessage="Debes ingresar la licencia"/>
+
+                <p:outputLabel for="txtFechaV" value="Fecha de Vencimiento"/>
+                <p:datePicker id="txtFechaV" value="#{ConductoresBean.conductor.fechaVencimiento}"
+                              required="true" requiredMessage="Debes ingresar la fecha de vencimiento"
+                              pattern="yyyy-MM-dd" />
+
+                <p:outputLabel for="txtObs" value="Observaciones"/>
+                <p:inputTextarea id="txtObs" placeholder="Observaciones"
+                                 value="#{ConductoresBean.conductor.observaciones}" />
+            </p:panelGrid>
+            <p:commandButton value="Registrar Conductor" styleClass="rounded-button"
+                             update="growl,formConductores"
+                             actionListener="#{ConductoresBean.registrarConductor()}"/>
+        </p:panel>
+
+        <p:dataTable id="conductoresTable" var="conductor" value="#{ConductoresBean.obtenerConductores()}"
+                     style="margin-top: 20px;">
+            <f:facet name="header">
+                Listado de Conductores BD
+            </f:facet>
+
+            <p:column headerText="DNI">
+                <h:outputText value="#{conductor.dni}" />
+            </p:column>
+            <p:column headerText="NOMBRE">
+                <h:outputText value="#{conductor.nombreCompleto}" />
+            </p:column>
+            <p:column headerText="SEXO">
+                <h:outputText value="#{conductor.sexo}" />
+            </p:column>
+            <p:column headerText="LICENCIA">
+                <h:outputText value="#{conductor.licencia}" />
+            </p:column>
+            <p:column headerText="FECHA DE VENCIMIENTO">
+                <h:outputText value="#{conductor.fechaVencimiento}" />
+            </p:column>
+            <p:column headerText="DIRECCION">
+                <h:outputText value="#{conductor.direccion}" />
+            </p:column>
+            <p:column headerText="TELEFONO">
+                <h:outputText value="#{conductor.telefono}" />
+            </p:column>
+            <p:column headerText="CORREO">
+                <h:outputText value="#{conductor.correo}" />
+            </p:column>
+            <p:column headerText="OBSERVACIONES">
+                <h:outputText value="#{conductor.observaciones}" />
+            </p:column>
+
+            <p:column exportable="false" ariaHeaderText="Opciones">
+                <p:commandButton icon="pi pi-pencil"
+                                 update=":dialogs:manage-content"
+                                 oncomplete="PF('manageDialog').show()"
+                                 styleClass="edit-button rounded-button ui-button-success"
+                                 process="@this">
+                    <f:setPropertyActionListener value="#{conductor}" target="#{ConductoresBean.conductorSeleccionado}" />
+                    <p:resetInput target=":dialogs:manage-content" />
+                </p:commandButton>
+
+                <p:commandButton class="ui-button-warning rounded-button" icon="pi pi-trash"
+                                 process="@this"
+                                 oncomplete="PF('deleteDialog').show()">
+                    <f:setPropertyActionListener value="#{conductor}" target="#{ConductoresBean.conductorSeleccionado}" />
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+    </h:form>
+
+    <h:form id="dialogs">
+        <p:dialog id="manageDialogId" header="Detalles del Conductor" showEffect="fade"
+                  modal="true" widgetVar="manageDialog" responsive="true">
+
+            <p:outputPanel id="manage-content" class="ui-fluid">
+                <p:outputPanel rendered="#{not empty ConductoresBean.conductorSeleccionado}">
+
+                    <div class="field">
+                        <p:outputLabel for="dniSel">DNI</p:outputLabel>
+                        <p:inputText id="dniSel" value="#{ConductoresBean.conductorSeleccionado.dni}" required="true" />
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="nombreSel">Nombre</p:outputLabel>
+                        <p:inputText id="nombreSel" value="#{ConductoresBean.conductorSeleccionado.nombreCompleto}" required="true" />
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="sexoSel">Sexo</p:outputLabel>
+                        <p:selectOneMenu id="sexoSel" value="#{ConductoresBean.conductorSeleccionado.sexo}">
+                            <f:selectItem itemLabel="Seleccione" itemValue="" />
+                            <f:selectItem itemLabel="Masculino" itemValue="M" />
+                            <f:selectItem itemLabel="Femenino" itemValue="F" />
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="dirSel">Dirección</p:outputLabel>
+                        <p:inputText id="dirSel" value="#{ConductoresBean.conductorSeleccionado.direccion}" />
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="telSel">Teléfono</p:outputLabel>
+                        <p:inputText id="telSel" value="#{ConductoresBean.conductorSeleccionado.telefono}" />
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="correoSel">Correo</p:outputLabel>
+                        <p:inputText id="correoSel" value="#{ConductoresBean.conductorSeleccionado.correo}" />
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="licSel">Licencia</p:outputLabel>
+                        <p:inputText id="licSel" value="#{ConductoresBean.conductorSeleccionado.licencia}" />
+                    </div>
+
+                    <div class="field col">
+                        <p:outputLabel for="fecSel">Fecha Vencimiento</p:outputLabel>
+                        <p:datePicker id="fecSel" value="#{ConductoresBean.conductorSeleccionado.fechaVencimiento}"
+                                      pattern="yyyy-MM-dd" />
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="obsSel">Observaciones</p:outputLabel>
+                        <p:inputTextarea id="obsSel" value="#{ConductoresBean.conductorSeleccionado.observaciones}" />
+                    </div>
+
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <f:facet name="footer">
+
+                <p:commandButton value="Guardar" icon="pi pi-check"
+                                 actionListener="#{ConductoresBean.guardarCambios()}"
+                                 process=":dialogs:manage-content @this"
+                                 update=":formConductores:growl :formConductores:conductoresTable :dialogs:manage-content"
+                />
+                <p:commandButton value="Cancelar" icon="pi pi-times"
+                                 onclick="PF('manageDialog').hide()"
+                                 class="ui-button-secondary"
+                                 type="button" />
+            </f:facet>
+        </p:dialog>
+
+        <p:confirmDialog widgetVar="deleteDialog" header="Confirmar eliminación"
+                         message="¿Desea eliminar este conductor?" severity="warn" width="300">
+            <p:commandButton value="Sí" icon="pi pi-check"
+                             actionListener="#{ConductoresBean.eliminarConductor()}"
+                             process="@this"
+                             update=":formConductores:conductoresTable"
+                             oncomplete="PF('deleteDialog').hide()" />
+            <p:commandButton value="No" icon="pi pi-times" type="button"
+                             styleClass="ui-button-secondary"
+                             onclick="PF('deleteDialog').hide()" />
+        </p:confirmDialog>
+    </h:form>
+</h:body>
+</html>

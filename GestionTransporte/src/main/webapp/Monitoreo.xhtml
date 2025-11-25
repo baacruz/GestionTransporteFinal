@@ -1,0 +1,408 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es" lang="es">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Gestión y Monitoreo de Camiones – San Pedro Sula</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script type="text/javascript" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style type="text/css">
+        body { margin:0; padding:0; font-family: Arial, sans-serif; background:#f4f6f8; }
+        .header { background:#004d40; color:white; padding:15px; text-align:center; font-size:22px; font-weight:bold; }
+        #map { height:100vh; width:100%; }
+        #dashboard {
+            position:absolute; bottom:0; left:0; right:0;
+            background:#fff; border-top-left-radius:15px; border-top-right-radius:15px;
+            box-shadow:0 -2px 10px rgba(0,0,0,0.3);
+            max-height:0; overflow:hidden; transition:max-height 0.4s ease-in-out, padding 0.4s ease-in-out;
+            z-index:1000; padding:0 15px;
+        }
+        #dashboard.open { max-height:500px; padding:15px; }
+        .dashboard-panels { display:flex; gap:15px; flex-wrap:wrap; }
+        .panel { background:#fafafa; padding:15px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.2); flex:1 1 300px; min-width:300px; }
+        .panel h3 { margin-top:0; color:#004d40; }
+        .btn { cursor:pointer; padding:5px 10px; border:none; border-radius:5px; background:#004d40; color:white; margin-top:5px; }
+        .send-btn { background:#e65100; margin-left:5px; }
+        input, select { width:100%; padding:5px; margin-top:5px; margin-bottom:10px; }
+        #toggleDashboard {
+            position:absolute; bottom:10px; right:20px; z-index:1100; padding:10px 15px;
+            background:#004d40; color:white; border:none; border-radius:5px; cursor:pointer;
+        }
+        .color-preview {
+            display:inline-block;
+            width:20px;
+            height:20px;
+            border:1px solid #ccc;
+            border-radius:3px;
+            margin-left:10px;
+            vertical-align:middle;
+        }
+        .color-selector { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+        .color-option {
+            width:30px;
+            height:30px;
+            border-radius:5px;
+            cursor:pointer;
+            border:2px solid transparent;
+        }
+        .color-option.selected { border:2px solid #333; }
+
+        /* Estilos para el campo de fecha y hora */
+        .datetime-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .datetime-container input {
+            flex: 1;
+        }
+        .date-input {
+            position: relative;
+        }
+        .calendar-icon {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+        }
+        /* Mejoras visuales para inputs de fecha/hora */
+        input[type="date"], input[type="time"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        input[type="date"]:focus, input[type="time"]:focus {
+            outline: none;
+            border-color: #004d40;
+            box-shadow: 0 0 0 2px rgba(0, 77, 64, 0.2);
+        }
+    </style>
+</head>
+<body>
+<div class="header">🚚 Gestión y Monitoreo de Camiones Repartidores – San Pedro Sula</div>
+<div id="map"></div>
+<div id="controls">
+    <button id="toggleDashboard" type="button">Abrir Dashboard</button>
+</div>
+
+<div id="dashboard">
+    <div class="dashboard-panels">
+        <div class="panel">
+            <h3>Crear Ruta</h3>
+            <label for="nombreRuta">Nombre de la Ruta:</label>
+            <input type="text" id="nombreRuta" name="nombreRuta" />
+
+            <label for="origen">Origen: Lat, Lng</label>
+            <input type="text" id="origen" name="origen" value="15.551048,-88.013105" />
+
+            <label for="destino">Destino: Lat, Lng (haz click en el mapa)</label>
+            <input type="text" id="destino" name="destino" value="15.560000,-88.020000" />
+
+            <div class="color-selector">
+                <label for="color">Color de ruta:</label>
+                <div id="colorPreview" class="color-preview" style="background-color:#ff0000"></div>
+            </div>
+
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;">
+                <div class="color-option selected" style="background-color:#ff0000" onclick="seleccionarColor('#ff0000')"></div>
+                <div class="color-option" style="background-color:#007bff" onclick="seleccionarColor('#007bff')"></div>
+                <div class="color-option" style="background-color:#28a745" onclick="seleccionarColor('#28a745')"></div>
+                <div class="color-option" style="background-color:#ffc107" onclick="seleccionarColor('#ffc107')"></div>
+                <div class="color-option" style="background-color:#6f42c1" onclick="seleccionarColor('#6f42c1')"></div>
+                <div class="color-option" style="background-color:#fd7e14" onclick="seleccionarColor('#fd7e14')"></div>
+            </div>
+
+            <input type="hidden" id="color" name="color" value="#ff0000" />
+            <button type="button" onclick="crearRuta();" class="btn">Crear Ruta</button>
+        </div>
+
+        <div class="panel">
+            <h3>Programar Entrega</h3>
+            <label for="nombreCliente">Cliente:</label>
+            <input type="text" id="nombreCliente" name="nombreCliente" />
+            <label for="selectRuta">Seleccionar Ruta:</label>
+            <select id="selectRuta" name="selectRuta"></select>
+            <label for="selectCamion">Camión:</label>
+            <select id="selectCamion" name="selectCamion"></select>
+
+            <label for="fechaEntrega">Fecha y Hora:</label>
+            <div class="datetime-container">
+                <div class="date-input" style="flex: 1;">
+                    <input type="date" id="fechaEntrega" name="fechaEntrega" />
+
+                </div>
+                <input type="time" id="horaEntrega" name="horaEntrega" value="09:00" style="flex: 1;" />
+            </div>
+
+            <button type="button" onclick="programarEntrega();" class="btn">Programar Entrega</button>
+            <h4>Envíos Inmediatos</h4>
+            <div id="logEnvios"></div>
+        </div>
+
+        <div class="panel">
+            <h3>Monitoreo Camiones</h3>
+            <div id="monitoreo"></div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    //<![CDATA[
+    var dashboard = document.getElementById('dashboard');
+    var toggleBtn = document.getElementById('toggleDashboard');
+
+    toggleBtn.addEventListener('click', function(){
+        if(dashboard.className === 'open') {
+            dashboard.className = '';
+            toggleBtn.textContent = 'Abrir Dashboard';
+        } else {
+            dashboard.className = 'open';
+            toggleBtn.textContent = 'Cerrar Dashboard';
+        }
+    });
+
+    var map = L.map('map').setView([15.551048, -88.013105], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    var camionesData = [
+        {id:1, nombre:"Camión 1", color:"blue"},
+        {id:2, nombre:"Camión 2", color:"red"},
+        {id:3, nombre:"Camión 3", color:"green"}
+    ];
+    var camionesMarkers = [];
+    var rutas = [];
+    var entregas = [];
+
+    // Establecer fecha mínima como hoy
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0'); // Enero es 0!
+    var yyyy = today.getFullYear();
+    today = yyyy + '-' + mm + '-' + dd;
+    document.getElementById('fechaEntrega').min = today;
+    document.getElementById('fechaEntrega').value = today;
+
+    var selectCamion = document.getElementById('selectCamion');
+    for (var i = 0; i < camionesData.length; i++) {
+        var c = camionesData[i];
+        var opt = document.createElement('option');
+        opt.value = c.id;
+        opt.appendChild(document.createTextNode(c.nombre));
+        selectCamion.appendChild(opt);
+    }
+
+    function seleccionarColor(color) {
+        // Remover clase selected de todos los colores
+        var colores = document.getElementsByClassName('color-option');
+        for (var i = 0; i < colores.length; i++) {
+            colores[i].className = 'color-option';
+        }
+
+        // Agregar clase selected al color clickeado
+        var coloresDivs = document.getElementsByClassName('color-option');
+        for (var i = 0; i < coloresDivs.length; i++) {
+            if (coloresDivs[i].style.backgroundColor === convertirHexARgb(color)) {
+                coloresDivs[i].className = 'color-option selected';
+                break;
+            }
+        }
+
+        // Actualizar el color seleccionado
+        document.getElementById('color').value = color;
+        document.getElementById('colorPreview').style.backgroundColor = color;
+    }
+
+    function convertirHexARgb(hex) {
+        // Convierte #ff0000 a rgb(255, 0, 0)
+        var r = parseInt(hex.slice(1, 3), 16);
+        var g = parseInt(hex.slice(3, 5), 16);
+        var b = parseInt(hex.slice(5, 7), 16);
+        return 'rgb(' + r + ', ' + g + ', ' + b + ')';
+    }
+
+    function crearIcono(color){
+        return L.divIcon({
+            className:'camion-icon',
+            html:'<div style="width:28px;height:28px;background:' + color + '; display:flex; align-items:center; justify-content:center; font-size:18px; border-radius:5px; color:white;">🚚</div>',
+            iconSize:[28,28],
+            iconAnchor:[14,14]
+        });
+    }
+
+    map.on('click', function(e){
+        document.getElementById('destino').value = e.latlng.lat.toFixed(6) + ',' + e.latlng.lng.toFixed(6);
+    });
+
+    function crearRuta(){
+        var nombre = document.getElementById('nombreRuta').value;
+        if(nombre === '') nombre = 'Ruta ' + (rutas.length + 1);
+        var origenVal = document.getElementById('origen').value.split(',').map(Number);
+        var destinoVal = document.getElementById('destino').value.split(',').map(Number);
+        var color = document.getElementById('color').value;
+
+        var url = 'https://router.project-osrm.org/route/v1/driving/' + origenVal[1] + ',' + origenVal[0] + ';' + destinoVal[1] + ',' + destinoVal[0] + '?overview=full&geometries=geojson';
+
+        fetch(url)
+            .then(function(res){ return res.json(); })
+            .then(function(data){
+                if(data.routes && data.routes.length>0){
+                    var coords = data.routes[0].geometry.coordinates.map(function(c){ return [c[1],c[0]]; });
+                    var polyline = L.polyline(coords, {color:color, weight:4, opacity:0.8}).addTo(map);
+                    var idRuta = rutas.length + 1;
+                    rutas.push({id:idRuta, nombre:nombre, origen:origenVal, destino:destinoVal, coords:coords, color:color, polyline:polyline});
+                    actualizarSelectRutas();
+                    alert('Ruta creada con éxito!');
+                } else alert('No se pudo generar la ruta.');
+            })
+            .catch(function(err){
+                console.error('Error OSRM:', err);
+                alert('Error al crear la ruta: ' + err.message);
+            });
+    }
+
+    function actualizarSelectRutas(){
+        var sel = document.getElementById('selectRuta');
+        sel.innerHTML = '';
+        for (var i = 0; i < rutas.length; i++) {
+            var r = rutas[i];
+            var opt = document.createElement('option');
+            opt.value = r.id;
+            opt.appendChild(document.createTextNode(r.nombre));
+            sel.appendChild(opt);
+        }
+    }
+
+    function programarEntrega(){
+        var cliente = document.getElementById('nombreCliente').value;
+        var rutaId = parseInt(document.getElementById('selectRuta').value);
+        var camionId = parseInt(document.getElementById('selectCamion').value);
+        var fecha = document.getElementById('fechaEntrega').value;
+        var hora = document.getElementById('horaEntrega').value;
+
+        // Combinar fecha y hora
+        var fechaHora = fecha + ' ' + hora;
+
+        var ruta = null;
+        for (var i = 0; i < rutas.length; i++) {
+            if (rutas[i].id === rutaId) {
+                ruta = rutas[i];
+                break;
+            }
+        }
+
+        var camion = null;
+        for (var j = 0; j < camionesData.length; j++) {
+            if (camionesData[j].id === camionId) {
+                camion = camionesData[j];
+                break;
+            }
+        }
+
+        if(cliente === ''){ alert('Ingrese el nombre del cliente'); return; }
+        if(!ruta || !camion){ alert('Seleccione ruta y camión'); return; }
+        if(!fecha || !hora){ alert('Seleccione fecha y hora'); return; }
+
+        var envioId = entregas.length + 1;
+        var envio = {
+            id:envioId,
+            cliente: cliente,
+            ruta:ruta,
+            camion:camion,
+            fecha:fechaHora,
+            estado:'Pendiente',
+            marker:null,
+            index:0,
+            progress:0,
+            vel:0.002 + Math.random()*0.003
+        };
+        entregas.push(envio);
+        actualizarLogEnvios();
+    }
+
+    function actualizarLogEnvios(){
+        var log = document.getElementById('logEnvios');
+        log.innerHTML = '';
+        for (var i = 0; i < entregas.length; i++) {
+            var e = entregas[i];
+            var div = document.createElement('div');
+            div.style.padding = '5px';
+            div.style.borderBottom = '1px solid #eee';
+            div.appendChild(document.createTextNode('Envío ' + e.id + ' - Cliente: ' + e.cliente + ' - Camión: ' + e.camion.nombre + ' - Fecha: ' + e.fecha + ' - Estado: ' + e.estado));
+
+            if(e.estado==='Pendiente'){
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'send-btn';
+                btn.appendChild(document.createTextNode('Enviar'));
+                btn.onclick = (function(id) {
+                    return function() { enviarAhora(id); };
+                })(e.id);
+                div.appendChild(btn);
+            }
+            log.appendChild(div);
+        }
+    }
+
+    function enviarAhora(id){
+        var e = null;
+        for (var i = 0; i < entregas.length; i++) {
+            if (entregas[i].id === id) {
+                e = entregas[i];
+                break;
+            }
+        }
+        if(!e) return;
+        e.estado='En tránsito';
+        if(!e.marker){
+            e.marker = L.marker(e.ruta.origen, {icon: crearIcono(e.camion.color)}).addTo(map)
+                .bindPopup('<b>' + e.camion.nombre + '</b><br>Cliente: ' + e.cliente + '<br>Fecha: ' + e.fecha);
+        }
+        actualizarLogEnvios();
+    }
+
+    function animarCamiones(){
+        for (var i = 0; i < entregas.length; i++) {
+            var e = entregas[i];
+            if(e.estado!=='En tránsito') continue;
+            var rutaCoords = e.ruta.coords;
+            var nextIndex = (e.index+1)%rutaCoords.length;
+            var lat1 = rutaCoords[e.index][0];
+            var lng1 = rutaCoords[e.index][1];
+            var lat2 = rutaCoords[nextIndex][0];
+            var lng2 = rutaCoords[nextIndex][1];
+            e.progress += e.vel;
+            if(e.progress>=1){ e.progress=0; e.index=nextIndex; }
+            var lat = lat1 + (lat2-lat1)*e.progress;
+            var lng = lng1 + (lng2-lng1)*e.progress;
+            if(e.marker) e.marker.setLatLng([lat,lng]);
+        }
+    }
+
+    function actualizarMonitoreo(){
+        var mon = document.getElementById('monitoreo');
+        mon.innerHTML='';
+        for (var i = 0; i < entregas.length; i++) {
+            var e = entregas[i];
+            var div = document.createElement('div');
+            div.style.padding = '5px';
+            div.style.borderBottom = '1px solid #eee';
+            div.appendChild(document.createTextNode('Envío ' + e.id + ' - Cliente: ' + e.cliente + ' - ' + e.camion.nombre + ' - Fecha: ' + e.fecha + ' - Estado: ' + e.estado));
+            mon.appendChild(div);
+        }
+    }
+
+    setInterval(animarCamiones,50);
+    setInterval(actualizarMonitoreo,1000);
+
+    window.crearRuta = crearRuta;
+    window.programarEntrega = programarEntrega;
+    window.enviarAhora = enviarAhora;
+    window.seleccionarColor = seleccionarColor;
+    //]]>
+</script>
+</body>
+</html>
